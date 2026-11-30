@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiable · Demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20762%20762%22%3E%3Crect%20width%3D%22762%22%20height%3D%22762%22%20rx%3D%22185%22%20fill%3D%22%23F5C518%22/%3E%3Cpath%20d%3D%22M180%2C238%20A70%2C70%200%200%201%20250%2C168%20H571%20A14%2C14%200%200%201%20585%2C182%20V268%20A14%2C14%200%200%201%20571%2C282%20H332%20A14%2C14%200%200%200%20318%2C296%20V608%20A14%2C14%200%200%201%20304%2C622%20H194%20A14%2C14%200%200%201%20180%2C608%20Z%20M318%2C352%20H498%20A14%2C14%200%200%201%20512%2C366%20V443%20A14%2C14%200%200%201%20498%2C457%20H318%20Z%22%20fill%3D%22%23141414%22/%3E%3Cpolyline%20points%3D%22415%2C550%20462%2C597%20567%2C492%22%20fill%3D%22none%22%20stroke%3D%22%23141414%22%20stroke-width%3D%2244%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E%0A">
+<meta name="description" content="Fiable: protección automática contra bulos en WhatsApp para personas mayores. Simulación interactiva.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1B1B1F;--muted:#5E5E66;--line:#E7E5DF;--bg:#FBFAF7;--card:#fff;
+  --brand:#141414;--yellow:#F5C518;--ysoft:#FFF6D6;
+  --red:#C62828;--rsoft:#FDECEA;--amber:#E07B00;--asoft:#FFF1E0;--green:#2E7D32;--gsoft:#E6F2E7;
+  --page:#F4F2EC;--panel:#FFFFFF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Roboto,system-ui,sans-serif;background:var(--page);color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ---------- layout ---------- */
+.app{height:100%;display:grid;grid-template-columns:minmax(300px,420px) 1fr;}
+.panel{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:28px 28px 20px;overflow:auto}
+.brandrow{display:flex;align-items:center;gap:10px}
+.logo{overflow:hidden;width:36px;height:36px;border-radius:24%;background:var(--yellow);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#141414;box-shadow:inset 0 -2px 0 rgba(0,0,0,.08);flex:none}
+.brandrow h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
+.brandrow small{display:block;font-size:12.5px;color:var(--muted);font-weight:400;letter-spacing:0}
+.tag{margin-top:14px;font-size:14px;line-height:1.5;color:var(--muted)}
+.steps{list-style:none;margin:22px 0 0;display:flex;flex-direction:column;gap:2px}
+.steps li{display:flex;gap:12px;align-items:flex-start;padding:10px 10px;border-radius:12px;cursor:pointer;transition:background .2s}
+.steps li:hover{background:#F7F5EF}
+.steps li .n{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid #CFCBC0;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all .2s}
+.steps li .t{font-size:14.5px;font-weight:500;line-height:1.3}
+.steps li .d{font-size:13px;color:var(--muted);line-height:1.45;margin-top:3px;display:none}
+.steps li.done .n{background:#1A1A1A;border-color:#1A1A1A;color:var(--yellow)}
+.steps li.on{background:var(--ysoft)}
+.steps li.on .n{background:var(--yellow);border-color:var(--yellow);color:#141414}
+.steps li.on .d{display:block}
+.ctrls{margin-top:auto;padding-top:18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cb{height:42px;padding:0 16px;border-radius:100px;font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:8px;box-shadow:inset 0 0 0 1.5px #D6D2C7;background:#fff}
+.cb.pri{background:#141414;color:#fff;box-shadow:none}
+.cb.y{background:var(--yellow);color:#141414;box-shadow:none}
+.cb:disabled{opacity:.35;cursor:default}
+.hint{font-size:12px;color:var(--muted);margin-top:10px}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(70% 60% at 50% 45%,#FFFFFF 0%,var(--page) 70%)}
+.stage::before{content:"";position:absolute;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(245,197,24,.22),rgba(245,197,24,0) 65%);top:50%;left:50%;transform:translate(-50%,-50%)}
+.scaler{position:relative;transform-origin:center center}
+.who{position:absolute;top:-38px;left:0;right:0;text-align:center;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:.3px}
+.who b{color:var(--ink)}
+.bts{position:absolute;right:-272px;top:120px;width:240px;background:#141414;color:#EDEDED;border-radius:16px;padding:14px 16px;font-size:13px;line-height:1.5;opacity:0;transform:translateX(-10px);transition:all .45s ease;pointer-events:none;box-shadow:0 20px 40px -18px rgba(0,0,0,.5)}
+.bts.show{opacity:1;transform:none}
+.bts h4{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--yellow);margin-bottom:6px;font-weight:700}
+.bts code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#262626;border-radius:6px;padding:1px 5px;color:#fff}
+.bts .ln{display:flex;gap:8px;margin-top:4px}
+
+/* ---------- device ---------- */
+.dev{position:relative;width:360px;height:760px;padding:10px;border-radius:50px;
+ background:linear-gradient(145deg,#4a4a4f 0%,#1c1c1f 18%,#0d0d0f 50%,#27272b 82%,#4b4b50 100%);
+ box-shadow:0 0 0 1px #000,0 2px 2px rgba(255,255,255,.15) inset,0 40px 80px -20px rgba(0,0,0,.45),0 18px 36px -18px rgba(0,0,0,.5)}
+.dev::before{content:"";position:absolute;inset:3px;border-radius:47px;border:1px solid rgba(255,255,255,.08);pointer-events:none}
+.side{position:absolute;right:-3px;width:4px;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#2a2a2e,#55555a)}
+.s1{top:160px;height:60px}.s2{top:250px;height:100px}
+.dev.buzz{animation:buzz .5s linear}
+@keyframes buzz{0%,100%{transform:translateX(0)}10%,50%,90%{transform:translateX(-2px) rotate(-.3deg)}30%,70%{transform:translateX(2px) rotate(.3deg)}}
+.scr{position:relative;width:100%;height:100%;border-radius:41px;overflow:hidden;background:var(--bg)}
+.glare{position:absolute;inset:0;border-radius:41px;pointer-events:none;z-index:50;background:linear-gradient(125deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,0) 26%)}
+.cam{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:13px;height:13px;border-radius:50%;
+ background:radial-gradient(circle at 40% 35%,#3a4a5e 0 18%,#0b0b0d 40%);box-shadow:0 0 0 2px #050505;z-index:60}
+.sb{position:absolute;top:0;left:0;right:0;height:42px;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0 30px;font-size:14px;font-weight:500;z-index:40;transition:color .3s}
+.sb .ic{display:flex;gap:6px;align-items:center}
+.sb.light{color:#fff}
+.navbar{position:absolute;bottom:0;left:0;right:0;height:26px;display:flex;align-items:center;justify-content:center;z-index:40;pointer-events:none}
+.navbar i{width:110px;height:4px;border-radius:2px;background:#1b1b1f;opacity:.85;transition:background .3s}
+.navbar.light i{background:#fff}
+
+/* screens */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:42px;padding-bottom:26px;opacity:0;pointer-events:none;transform:translateX(24px);transition:opacity .35s ease,transform .35s ease;background:var(--bg)}
+.screen.on{opacity:1;pointer-events:auto;transform:none}
+.screen.fade{transform:none}
+.top{display:flex;align-items:center;gap:10px;padding:10px 20px 8px;flex:none}
+.top .logo{width:34px;height:34px;border-radius:24%}
+.appname{font-weight:700;font-size:20px;letter-spacing:-.2px}
+.appname em{font-style:normal;font-weight:400;color:var(--muted)}
+.body{flex:1;padding:6px 20px 0;display:flex;flex-direction:column;gap:14px;min-height:0}
+.h{font-size:26px;line-height:1.18;font-weight:700;letter-spacing:-.4px}
+.p{font-size:17px;line-height:1.42}
+.sm{font-size:14px;color:var(--muted);line-height:1.4}
+.card{background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 0 0 1px var(--line)}
+.chk{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.35;padding:8px 0}
+.chk+.chk{border-top:1px solid #F0EEE8}
+.tk{flex:none;width:24px;height:24px;border-radius:50%;background:var(--gsoft);display:flex;align-items:center;justify-content:center;color:var(--green)}
+.cta{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding:8px 0 14px}
+.b{border-radius:100px;height:54px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:500;font-size:17px;transition:transform .1s,background .2s}
+.b:active{transform:scale(.98)}
+.bp{background:var(--brand);color:#fff}
+.bs{box-shadow:inset 0 0 0 1.5px #C9C6BD;color:var(--ink)}
+.bs.speaking{background:var(--ysoft);box-shadow:inset 0 0 0 1.5px var(--yellow)}
+.pulse{position:relative}
+.pulse::after{content:"";position:absolute;inset:-4px;border-radius:100px;border:2px solid var(--yellow);animation:pul 1.6s ease-out infinite;pointer-events:none}
+@keyframes pul{0%{opacity:.9;transform:scale(.98)}100%{opacity:0;transform:scale(1.06)}}
+.chat{display:flex;align-items:center;gap:12px;padding:11px 0}
+.chat+.chat{border-top:1px solid #EFEDE7}
+.av{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:500;color:#fff;font-size:15px}
+.cn{flex:1;font-size:16.5px;font-weight:500}
+.cn small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:1px}
+.sw{flex:none;width:52px;height:32px;border-radius:16px;background:#E4E1DA;position:relative;box-shadow:inset 0 0 0 2px #B7B3A9;cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:8px;left:8px;width:16px;height:16px;border-radius:50%;background:#8C887E;transition:all .2s}
+.sw.on{background:var(--brand);box-shadow:none}.sw.on::after{top:4px;left:24px;width:24px;height:24px;background:var(--yellow)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
+.r{background:var(--red)}.a{background:var(--amber)}.g{background:var(--green)}
+
+/* lock */
+.lock{background:
+ radial-gradient(120% 70% at 85% 10%,#F6D365 0%,rgba(246,211,101,0) 55%),
+ radial-gradient(90% 60% at 0% 60%,#3B3A36 0%,rgba(59,58,54,0) 70%),
+ linear-gradient(170deg,#E9B949 0%,#9C7A2E 35%,#2B2822 70%,#151412 100%)}
+.clock{color:#fff;padding:36px 32px 0;text-shadow:0 1px 12px rgba(0,0,0,.15)}
+.clock b{display:block;font-size:98px;font-weight:300;line-height:.95;letter-spacing:-3px}
+.clock span{font-size:16px;font-weight:500}
+.lockhint{margin-top:auto;text-align:center;color:rgba(255,255,255,.85);font-size:13px;padding-bottom:16px}
+.lockbot{display:flex;justify-content:space-between;padding:0 36px 12px}
+.lockbot div{width:50px;height:50px;border-radius:50%;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
+.fp{width:58px;height:58px;margin:0 auto 18px;border-radius:50%;border:2px solid rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pul2 2s ease-in-out infinite}
+@keyframes pul2{50%{box-shadow:0 0 0 10px rgba(255,255,255,.08)}}
+
+/* home launcher */
+.home{background:
+ radial-gradient(120% 70% at 85% 10%,#F6D365 0%,rgba(246,211,101,0) 55%),
+ linear-gradient(170deg,#E3B54A 0%,#8C6C28 45%,#2B2822 100%)}
+.wid{margin:40px 24px 0;color:#fff}
+.wid b{font-size:44px;font-weight:300;display:block;letter-spacing:-1px}
+.wid span{font-size:14px;opacity:.9}
+.grid{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 6px;padding:0 18px 14px}
+.ap{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:#fff;cursor:pointer}
+.ap i{width:54px;height:54px;border-radius:17px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.18);font-style:normal}
+.dock{display:flex;justify-content:space-around;margin:0 16px 10px;padding:12px 6px;border-radius:30px;background:rgba(255,255,255,.18);backdrop-filter:blur(10px)}
+.dock .ap i{width:50px;height:50px}
+.search{margin:0 18px 14px;height:50px;border-radius:25px;background:rgba(255,255,255,.88);display:flex;align-items:center;padding:0 18px;gap:10px;color:#555;font-size:14px}
+
+/* messenger (generic chat app) */
+.msgr{background:#EFEAE2}
+.mh{display:flex;align-items:center;gap:10px;padding:8px 12px 10px;background:#1F2C33;color:#fff;flex:none;margin-top:-42px;padding-top:50px}
+.mh .av{width:38px;height:38px;font-size:13px}
+.mh b{font-size:16.5px;font-weight:500;display:block}
+.mh small{font-size:12px;opacity:.75}
+.thread{flex:1;overflow:hidden;padding:12px 10px;display:flex;flex-direction:column;gap:6px;justify-content:flex-end;
+ background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:14px 14px}
+.bub{max-width:82%;background:#fff;border-radius:12px;padding:6px 10px 18px;font-size:15px;line-height:1.35;position:relative;box-shadow:0 1px .5px rgba(0,0,0,.13);animation:pop .3s ease}
+.bub.me{align-self:flex-end;background:#D9FDD3}
+.bub .nm{font-size:12.5px;font-weight:500;margin-bottom:2px}
+.bub .tm{position:absolute;right:8px;bottom:3px;font-size:11px;color:#667781}
+.bub .fw{font-size:12px;color:#667781;font-style:italic;display:flex;gap:4px;align-items:center;margin-bottom:2px}
+.bub.link .pv{margin:4px -4px 6px;border-radius:8px;overflow:hidden;background:#F0F2F5}
+.bub.link .pv div{height:86px;background:linear-gradient(135deg,#F7D774,#E5A93B);display:flex;align-items:center;justify-content:center;font-size:34px}
+.bub.link .pv p{padding:6px 8px;font-size:12.5px;color:#333}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.typing{align-self:flex-start;background:#fff;border-radius:12px;padding:10px 14px;display:none;gap:4px;box-shadow:0 1px .5px rgba(0,0,0,.13)}
+.typing.on{display:flex}
+.typing i{width:7px;height:7px;border-radius:50%;background:#9aa;animation:ty 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes ty{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.composer{display:flex;gap:8px;align-items:center;padding:6px 8px 8px;flex:none}
+.composer div{flex:1;height:44px;border-radius:22px;background:#fff;display:flex;align-items:center;padding:0 16px;color:#8696a0;font-size:15px}
+.composer span{width:44px;height:44px;border-radius:50%;background:#1F2C33;display:flex;align-items:center;justify-content:center}
+
+/* heads-up notification */
+.hu{position:absolute;top:46px;left:10px;right:10px;z-index:45;background:rgba(250,248,243,.97);border-radius:24px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:translateY(-140%);transition:transform .5s cubic-bezier(.2,.9,.25,1.15);cursor:pointer}
+.hu.on{transform:none}
+.nh{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.nh b{color:var(--ink);font-weight:500}
+.nh .logo{width:20px;height:20px;border-radius:24%}
+.ntit{font-size:15.5px;font-weight:700;margin-bottom:2px;display:flex;align-items:center;gap:6px}
+.ntx{font-size:15px;line-height:1.38;color:#2a2a2e}
+.nact{display:flex;gap:10px;margin-top:10px;font-size:14px;font-weight:500}
+.nact span{background:#EFECE3;border-radius:100px;padding:7px 14px}
+
+/* why */
+.quote{border-left:3px solid #D8D4C9;padding:2px 0 2px 12px;font-size:14px;color:var(--muted);line-height:1.4;font-style:italic}
+.why{font-size:18px;line-height:1.45}
+.vd{border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.vr{background:var(--rsoft)}
+.status{display:flex;align-items:center;justify-content:space-between;background:var(--ysoft);border-radius:20px;padding:14px 16px;transition:background .3s}
+.status.paused{background:#EFEDE7}
+.hist{display:flex;gap:12px;padding:12px 0;align-items:flex-start}
+.hist+.hist{border-top:1px solid #EFEDE7}
+.hist .dot{margin-top:6px}
+.hist div{font-size:16px;line-height:1.33;font-weight:500}
+.hist small{display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:2px}
+.hist.new{animation:hl 2.2s ease}
+@keyframes hl{0%{background:var(--ysoft)}100%{background:transparent}}
+.tabs{display:flex;justify-content:space-around;padding:8px 10px 2px;border-top:1px solid var(--line);background:#fff;flex:none;margin-bottom:-26px;padding-bottom:30px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--muted)}
+.tab .ti{width:56px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.tab.on{color:var(--ink);font-weight:500}.tab.on .ti{background:var(--ysoft)}
+.big{font-size:56px;font-weight:700;letter-spacing:-2px;line-height:1}
+.stat{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:16px}
+.stat+.stat{border-top:1px solid #EFEDE7}
+.ok{width:96px;height:96px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center;margin:40px auto 10px;animation:pop .5s ease}
+.toast{position:absolute;left:50%;bottom:44px;transform:translate(-50%,20px);background:#1B1B1F;color:#fff;font-size:14px;padding:10px 16px;border-radius:100px;opacity:0;transition:all .3s;z-index:46;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.tapme{animation:tap 1.4s ease-in-out infinite}
+@keyframes tap{50%{box-shadow:0 0 0 6px rgba(245,197,24,.45)}}
+
+/* responsive */
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto}
+  .panel{overflow:visible}
+  .ctrls{margin-top:14px}
+  .panel{border-right:0;border-bottom:1px solid var(--line);padding:20px}
+  .steps{display:none}
+  .stage{min-height:100vh;padding:30px 0;overflow:hidden}
+  .bts{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="panel">
+    <div class="brandrow"><div class="logo"><svg viewBox="0 0 762 762" width="100%" height="100%" aria-label="Fiable" style="display:block"><path d="M180,238 A70,70 0 0 1 250,168 H571 A14,14 0 0 1 585,182 V268 A14,14 0 0 1 571,282 H332 A14,14 0 0 0 318,296 V608 A14,14 0 0 1 304,622 H194 A14,14 0 0 1 180,608 Z M318,352 H498 A14,14 0 0 1 512,366 V443 A14,14 0 0 1 498,457 H318 Z" fill="#141414"/><polyline points="415,550 462,597 567,492" fill="none" stroke="#141414" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h1>Fiable<small>Interactive demo · Team 2 · IE Business School</small></h1></div>
+    <p class="tag">Fiable quietly checks the WhatsApp messages that reach an older person's Android phone and gives a calm warning when one is a known hoax. They never have to remember to fact-check.</p>
+    <ol class="steps" id="steps"></ol>
+    <div class="ctrls">
+      <button class="cb" id="prev" aria-label="Previous step">◀ Back</button>
+      <button class="cb pri" id="next">Next ▶</button>
+      <button class="cb y" id="auto">▶ Autoplay</button>
+      <button class="cb" id="restart" title="Restart">↺</button>
+    </div>
+    <p class="hint">Use ← → on the keyboard, or tap the highlighted buttons on the phone. This is a simulation: no real messages are read.</p>
+  </aside>
+
+  <main class="stage" id="stage">
+    <div class="scaler" id="scaler">
+      <div class="who" id="who">Phone of <b>Carmen, 72</b></div>
+      <div class="bts" id="bts"></div>
+      <div class="dev" id="dev"><i class="side s1"></i><i class="side s2"></i>
+        <div class="scr" id="scr">
+          <div class="cam"></div><div class="glare"></div>
+          <div class="sb" id="sb"><span id="clock">11:01</span><span class="ic">
+            <svg width="16" height="13" viewBox="0 0 18 14"><path d="M1 13h2V9H1zM5 13h2V7H5zM9 13h2V4H9zM13 13h2V1h-2z" fill="currentColor"/></svg>
+            <svg width="16" height="13" viewBox="0 0 18 14"><path d="M9 13.5 0.6 4.6A11.8 11.8 0 0 1 9 1a11.8 11.8 0 0 1 8.4 3.6z" fill="currentColor"/></svg>
+            <svg width="10" height="17" viewBox="0 0 12 20"><rect x="3.5" y="0" width="5" height="2" rx="1" fill="currentColor"/><rect x="0.8" y="1.8" width="10.4" height="17.4" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2.5" y="6" width="7" height="11.5" rx="1" fill="currentColor"/></svg>
+          </span></div>
+
+          <!-- 0 LOCK -->
+          <section class="screen lock fade" data-s="lock" data-light="1">
+            <div class="clock"><span>martes, 12 de mayo · 21 °C</span><b>11<br>01</b></div>
+            <div class="lockhint">Toque el sensor para desbloquear</div>
+            <div class="fp" data-act="next"><svg width="28" height="28" viewBox="0 0 24 24"><path fill="#fff" d="M17.8 4.5c-.1 0-.2 0-.2-.1A10.6 10.6 0 0 0 12 3c-2 0-3.9.5-5.6 1.4-.2.1-.5 0-.6-.2a.5.5 0 0 1 .2-.7A11.5 11.5 0 0 1 12 2c2.1 0 4.1.5 6 1.5.2.1.3.4.2.7-.1.2-.2.3-.4.3zM3.5 9.7l-.3-.1a.5.5 0 0 1-.1-.7A10.4 10.4 0 0 1 12 4.3c3.6 0 6.8 1.7 8.9 4.6.2.2.1.5-.1.7-.2.1-.5.1-.7-.1A9.7 9.7 0 0 0 12 5.3c-3.3 0-6.3 1.5-8.1 4.2-.1.1-.2.2-.4.2zM9.8 21.8a.5.5 0 0 1-.4-.1c-.9-.9-1.4-1.5-2-2.8-.7-1.3-1-2.9-1-4.6 0-3.1 2.6-5.6 5.8-5.6s5.8 2.5 5.8 5.6a.5.5 0 0 1-1 0c0-2.5-2.2-4.6-4.8-4.6s-4.8 2-4.8 4.6c0 1.5.3 2.9.9 4.1.6 1.1 1 1.6 1.8 2.4.2.2.2.5 0 .7l-.3.3zm7.1-1.9c-1.2 0-2.3-.3-3.1-.9a5.4 5.4 0 0 1-2.4-4.5.5.5 0 0 1 1 0c0 1.5.8 2.9 2 3.7.7.5 1.5.7 2.5.7l.8-.1c.3 0 .5.1.6.4 0 .3-.1.5-.4.6l-1 .1zM14.9 22l-.1-.1a7.3 7.3 0 0 1-5.2-7.3c0-1.4 1-2.4 2.4-2.4s2.4 1 2.4 2.4c0 .8.7 1.4 1.4 1.4.8 0 1.4-.6 1.4-1.4 0-2.9-2.4-5.2-5.2-5.2-2.1 0-4 1.2-4.8 3.1-.3.6-.4 1.3-.4 2.1 0 .6 0 1.5.5 2.7.1.3 0 .5-.3.6-.3.1-.5 0-.6-.3a8.8 8.8 0 0 1-.6-3c0-.9.2-1.7.5-2.5a6.2 6.2 0 0 1 5.7-3.7 6.2 6.2 0 0 1 6.2 6.2c0 1.4-1.1 2.4-2.4 2.4-1.3 0-2.4-1-2.4-2.4 0-.8-.7-1.4-1.4-1.4-.8 0-1.4.6-1.4 1.4 0 2.6 1 4.9 2.8 6.4 1.4 1.3 2.8 1.9 4.5 1.9h.3z"/></svg></div>
+            <div class="lockbot"><div><svg width="22" height="22" viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1z"/></svg></div><div><svg width="22" height="22" viewBox="0 0 24 24"><path fill="#fff" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg></div></div>
+          </section>
+
+          <!-- 1 CONSENT -->
+          <section class="screen" data-s="consent">
+            <div class="top"><div class="logo"><svg viewBox="0 0 762 762" width="100%" height="100%" aria-label="Fiable" style="display:block"><path d="M180,238 A70,70 0 0 1 250,168 H571 A14,14 0 0 1 585,182 V268 A14,14 0 0 1 571,282 H332 A14,14 0 0 0 318,296 V608 A14,14 0 0 1 304,622 H194 A14,14 0 0 1 180,608 Z M318,352 H498 A14,14 0 0 1 512,366 V443 A14,14 0 0 1 498,457 H318 Z" fill="#141414"/><polyline points="415,550 462,597 567,492" fill="none" stroke="#141414" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="appname">Fiable</div></div>
+            <div class="body">
+              <div class="h">Hola, Carmen</div>
+              <div class="p">Fiable le avisa cuando un mensaje de WhatsApp es un <b>bulo conocido</b>.</div>
+              <div class="card">
+                <div class="chk"><div class="tk">✓</div><div>No leemos sus conversaciones personales.</div></div>
+                <div class="chk"><div class="tk">✓</div><div>No guardamos ningún mensaje.</div></div>
+                <div class="chk"><div class="tk">✓</div><div>Su familia solo ve cuántos avisos hubo.</div></div>
+                <div class="chk"><div class="tk">✓</div><div>Puede pausar Fiable cuando quiera.</div></div>
+              </div>
+              <div class="cta">
+                <button class="b bs" data-say="consent">🔊 Escuchar en voz alta</button>
+                <button class="b bp tapme" data-act="next">Estoy de acuerdo</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2 SKIP -->
+          <section class="screen" data-s="skip">
+            <div class="top"><div class="logo"><svg viewBox="0 0 762 762" width="100%" height="100%" aria-label="Fiable" style="display:block"><path d="M180,238 A70,70 0 0 1 250,168 H571 A14,14 0 0 1 585,182 V268 A14,14 0 0 1 571,282 H332 A14,14 0 0 0 318,296 V608 A14,14 0 0 1 304,622 H194 A14,14 0 0 1 180,608 Z M318,352 H498 A14,14 0 0 1 512,366 V443 A14,14 0 0 1 498,457 H318 Z" fill="#141414"/><polyline points="415,550 462,597 567,492" fill="none" stroke="#141414" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="appname">Fiable</div></div>
+            <div class="body">
+              <div class="h">¿Qué chats no revisamos?</div>
+              <div class="sm">Los chats activados no se revisan nunca. Puede cambiarlo cuando quiera.</div>
+              <div class="card" style="padding:4px 16px">
+                <div class="chat"><div class="av" style="background:linear-gradient(135deg,#C9A227,#8D6E12)">FA</div><div class="cn">Familia<small>Grupo · 8 personas</small></div><div class="sw on"></div></div>
+                <div class="chat"><div class="av" style="background:linear-gradient(135deg,#5D7A8C,#2F4858)">JA</div><div class="cn">Javier<small>Hijo</small></div><div class="sw on"></div></div>
+                <div class="chat"><div class="av" style="background:linear-gradient(135deg,#B5838D,#6D4C5A)">LU</div><div class="cn">Lucía<small>Nieta</small></div><div class="sw"></div></div>
+                <div class="chat"><div class="av" style="background:linear-gradient(135deg,#7FA37F,#3F6A4A)">AB</div><div class="cn">Amigas del barrio<small>Grupo · 14 personas</small></div><div class="sw"></div></div>
+                <div class="chat"><div class="av" style="background:linear-gradient(135deg,#9C8E7A,#5B5040)">V3</div><div class="cn">Vecinos portal 3<small>Grupo · 22 personas</small></div><div class="sw"></div></div>
+              </div>
+              <div class="cta"><button class="b bp tapme" data-act="next">Guardar</button></div>
+            </div>
+          </section>
+
+          <!-- 3 READY -->
+          <section class="screen" data-s="ready">
+            <div class="top"><div class="logo"><svg viewBox="0 0 762 762" width="100%" height="100%" aria-label="Fiable" style="display:block"><path d="M180,238 A70,70 0 0 1 250,168 H571 A14,14 0 0 1 585,182 V268 A14,14 0 0 1 571,282 H332 A14,14 0 0 0 318,296 V608 A14,14 0 0 1 304,622 H194 A14,14 0 0 1 180,608 Z M318,352 H498 A14,14 0 0 1 512,366 V443 A14,14 0 0 1 498,457 H318 Z" fill="#141414"/><polyline points="415,550 462,597 567,492" fill="none" stroke="#141414" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="appname">Fiable</div></div>
+            <div class="body" style="text-align:center">
+              <div class="ok"><svg width="48" height="48" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z" fill="#141414"/></svg></div>
+              <div class="h">Todo listo</div>
+              <div class="p" style="color:var(--muted)">Fiable ya le protege. No tiene que hacer nada más: si llega un bulo conocido, le avisaremos.</div>
+              <div class="cta"><button class="b bp tapme" data-act="next">Ir al inicio</button></div>
+            </div>
+          </section>
+
+          <!-- 4 HOME LAUNCHER -->
+          <section class="screen home fade" data-s="launcher" data-light="1">
+            <div class="wid"><b id="wclock">11:04</b><span>martes, 12 de mayo · Soleado, 21 °C</span></div>
+            <div class="grid">
+              <div class="ap"><i style="background:#fff"><svg width="28" height="28" viewBox="0 0 24 24"><path fill="#E07B00" d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14z"/></svg></i>Calendario</div>
+              <div class="ap"><i style="background:#fff"><svg width="28" height="28" viewBox="0 0 24 24"><path fill="#3C6E8F" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></i>Mapas</div>
+              <div class="ap"><i style="background:#fff"><svg width="28" height="28" viewBox="0 0 24 24"><path fill="#9C27B0" d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5z"/></svg></i>Fotos</div>
+              <div class="ap" data-act="next"><i style="background:var(--yellow);overflow:hidden;border-radius:24%" class="tapme"><svg viewBox="0 0 762 762" width="100%" height="100%" aria-label="Fiable" style="display:block"><path d="M180,238 A70,70 0 0 1 250,168 H571 A14,14 0 0 1 585,182 V268 A14,14 0 0 1 571,282 H332 A14,14 0 0 0 318,296 V608 A14,14 0 0 1 304,622 H194 A14,14 0 0 1 180,608 Z M318,352 H498 A14,14 0 0 1 512,366 V443 A14,14 0 0 1 498,457 H318 Z" fill="#141414"/><polyline points="415,550 462,597 567,492" fill="none" stroke="#141414" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Fiable</div>
+            </div>
+            <div class="dock">
+              <div class="ap"><i style="background:#2E7D32"><svg width="26" height="26" viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1z"/></svg></i></div>
+              <div class="ap" data-act="next"><i style="background:#25A15A"><svg width="26" height="26" viewBox="0 0 24 24"><path fill="#fff" d="M4 4h16v12H6l-2 2z"/></svg></i></div>
+              <div class="ap"><i style="background:#fff"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#3C6E8F" stroke-width="2"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M3 12h18" stroke="#3C6E8F" stroke-width="1.5" fill="none"/></svg></i></div>
+              <div class="ap"><i style="background:#1F2C33"><svg width="26" height="26" viewBox="0 0 24 24"><path fill="#fff" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg></i></div>
+            </div>
+            <div class="search"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#666" d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>Buscar</div>
+          </section>
+
+          <!-- 5 CHAT -->
+          <section class="screen msgr" data-s="chat" data-light="1">
+            <div class="mh">
+              <svg width="22" height="22" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z" fill="#fff"/></svg>
+              <div class="av" style="background:linear-gradient(135deg,#7FA37F,#3F6A4A)">AB</div>
+              <div><b>Amigas del barrio</b><small id="chatsub">Rosa, Pili, Mari Carmen, tú</small></div>
+            </div>
+            <div class="thread" id="thread">
+              <div class="bub"><div class="nm" style="color:#B5838D">Pili</div>¿Mañana vamos al mercado a las 10?<span class="tm">10:52</span></div>
+              <div class="bub me">¡Sí! Allí nos vemos 😊<span class="tm">10:55 ✓✓</span></div>
+              <div class="typing" id="typing"><i></i><i></i><i></i></div>
+            </div>
+            <div class="composer"><div>Mensaje</div><span><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#fff" d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9z"/></svg></span></div>
+          </section>
+
+          <!-- 6 WHY -->
+          <section class="screen" data-s="why">
+            <div class="top"><svg width="24" height="24" viewBox="0 0 24 24" style="margin-right:4px"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z" fill="#1B1B1F"/></svg><div class="appname">¿Por qué?</div></div>
+            <div class="body">
+              <div class="quote">«¡¡Compártelo antes de que lo borren!! El limón caliente cura…»</div>
+              <div class="why">Este mensaje dice que el limón caliente cura enfermedades graves. <b>No es verdad:</b> los verificadores españoles lo han desmentido varias veces desde 2020.</div>
+              <div class="vd vr"><span class="dot r" style="width:20px;height:20px"></span><div><b style="font-size:18px">Bulo conocido</b><br><span class="sm">Mejor no reenviarlo</span></div></div>
+              <div class="sm">Fuente: verificación publicada por un medio de verificación español.</div>
+              <div class="cta">
+                <button class="b bs" data-say="why">🔊 Escuchar explicación</button>
+                <button class="b bp tapme" data-act="next">Entendido</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 7 FIABLE HOME -->
+          <section class="screen" data-s="fhome">
+            <div class="top"><div class="logo"><svg viewBox="0 0 762 762" width="100%" height="100%" aria-label="Fiable" style="display:block"><path d="M180,238 A70,70 0 0 1 250,168 H571 A14,14 0 0 1 585,182 V268 A14,14 0 0 1 571,282 H332 A14,14 0 0 0 318,296 V608 A14,14 0 0 1 304,622 H194 A14,14 0 0 1 180,608 Z M318,352 H498 A14,14 0 0 1 512,366 V443 A14,14 0 0 1 498,457 H318 Z" fill="#141414"/><polyline points="415,550 462,597 567,492" fill="none" stroke="#141414" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="appname">Fiable</div></div>
+            <div class="body" style="gap:11px">
+              <div class="status" id="statusBox"><div><b style="font-size:17px" id="stTitle"><span class="dot g" style="margin-right:8px;vertical-align:0" id="stDot"></span>Fiable está activo</b><br><span class="sm" id="stSub">Revisa solo mensajes tipo noticia</span></div><div class="sw on" id="pauseSw"></div></div>
+              <div style="font-size:18px;font-weight:700;margin-top:4px">Lo que Fiable revisó</div>
+              <div class="card" style="padding:2px 16px" id="hist">
+                <div class="hist"><span class="dot a"></span><div>Noticia sin confirmar sobre pensiones<small>Ayer, 19:15 · Ámbar: no estamos seguros</small></div></div>
+                <div class="hist"><span class="dot r"></span><div>Bulo sobre una falsa ayuda del Gobierno<small>Domingo, 10:40 · Rojo</small></div></div>
+              </div>
+              <div class="sm" style="margin-top:-4px">Solo guardamos la fecha y el tipo de aviso, nunca el mensaje.</div>
+              <div style="flex:1"></div>
+            </div>
+            <div class="tabs">
+              <div class="tab on"><div class="ti"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" fill="currentColor"/></svg></div>Inicio</div>
+              <div class="tab"><div class="ti"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 2 4.9l-1.4 1.4A9 9 0 1 0 13 3zm-1 5v5l4.3 2.5.7-1.2-3.5-2.1V8z" fill="currentColor"/></svg></div>Historial</div>
+              <div class="tab"><div class="ti"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z" fill="currentColor"/></svg></div>Familia</div>
+            </div>
+          </section>
+
+          <!-- 8 FAMILY -->
+          <section class="screen" data-s="family">
+            <div class="top"><div class="logo"><svg viewBox="0 0 762 762" width="100%" height="100%" aria-label="Fiable" style="display:block"><path d="M180,238 A70,70 0 0 1 250,168 H571 A14,14 0 0 1 585,182 V268 A14,14 0 0 1 571,282 H332 A14,14 0 0 0 318,296 V608 A14,14 0 0 1 304,622 H194 A14,14 0 0 1 180,608 Z M318,352 H498 A14,14 0 0 1 512,366 V443 A14,14 0 0 1 498,457 H318 Z" fill="#141414"/><polyline points="415,550 462,597 567,492" fill="none" stroke="#141414" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="appname">Fiable <em>· Familia</em></div></div>
+            <div class="body">
+              <div><div class="h" style="font-size:23px">Resumen semanal de Carmen</div><div class="sm" style="margin-top:4px">11 – 17 de mayo</div></div>
+              <div class="card" style="display:flex;align-items:center;gap:16px;padding:18px"><div class="big">3</div><div style="font-size:16px;line-height:1.3">avisos esta semana<br><span class="sm">1 menos que la anterior</span></div></div>
+              <div class="card" style="padding:4px 16px">
+                <div class="stat"><span><span class="dot r" style="margin-right:10px;vertical-align:-1px"></span>Bulos conocidos</span><b>2</b></div>
+                <div class="stat"><span><span class="dot a" style="margin-right:10px;vertical-align:-1px"></span>Dudosos</span><b>1</b></div>
+              </div>
+              <div class="vd" style="background:var(--ysoft);align-items:flex-start"><svg width="22" height="22" viewBox="0 0 24 24" style="flex:none"><path d="M12 1 3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5z" fill="#141414"/></svg><span class="sm" style="color:#3a3a3a">Por privacidad, no puede ver los mensajes ni quién los envió.</span></div>
+              <div class="cta"><button class="b bp" data-act="call">Llamar a Carmen</button></div>
+            </div>
+          </section>
+
+          <!-- heads-up notification -->
+          <div class="hu" id="hu" data-act="next">
+            <div class="nh"><div class="logo"><svg viewBox="0 0 762 762" width="100%" height="100%" aria-label="Fiable" style="display:block"><path d="M180,238 A70,70 0 0 1 250,168 H571 A14,14 0 0 1 585,182 V268 A14,14 0 0 1 571,282 H332 A14,14 0 0 0 318,296 V608 A14,14 0 0 1 304,622 H194 A14,14 0 0 1 180,608 Z M318,352 H498 A14,14 0 0 1 512,366 V443 A14,14 0 0 1 498,457 H318 Z" fill="#141414"/><polyline points="415,550 462,597 567,492" fill="none" stroke="#141414" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Fiable</b> · ahora</div>
+            <div class="ntit"><span class="dot r" style="width:10px;height:10px"></span>Bulo conocido</div>
+            <div class="ntx">Este mensaje sobre una cura milagrosa no es verdad. Toque para ver por qué.</div>
+            <div class="nact"><span>Ver por qué</span><span>Escuchar</span></div>
+          </div>
+          <div class="toast" id="toast"></div>
+          <div class="navbar" id="navbar"><i></i></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let run = 0; // cancels async scenes when step changes
+
+const STEPS = [
+  { s:"lock", who:"Phone of <b>Carmen, 72</b>", t:"Carmen's phone", d:"Carmen uses WhatsApp every day but never thinks to check chain messages. Her son Javier helps her set up Fiable once.", auto:3500 },
+  { s:"consent", t:"She consents herself", d:"Plain, large text and a read-aloud option. Nothing runs until Carmen agrees, not just her son.", auto:5000 },
+  { s:"skip", t:"Trusted chats are never checked", d:"Together they switch off checks for family chats. Those messages are never even looked at.", auto:4500,
+    bts:["Skip list","Family group, Javier → <code>never processed</code>"] },
+  { s:"ready", t:"Zero effort from now on", d:"Setup takes two minutes. From here, Carmen does not have to do anything.", auto:3500 },
+  { s:"launcher", t:"A normal day", d:"Carmen uses her phone as usual. Fiable works quietly in the background.", auto:3000 },
+  { s:"chat", t:"A personal message: ignored", d:"Everyday messages such as plans with friends are discarded by the on-phone filter. Nothing is stored or sent.", auto:5200, scene:"personal",
+    bts:["On-phone filter","\"¿A qué hora quedamos?\"<div class='ln'>→ no link, no chain text</div><div class='ln'>→ <code>personal</code> · discarded</div>"] },
+  { s:"chat", t:"A chain message arrives", d:"A forwarded hoax with alarming wording reaches the friends' group. Fiable spots it and matches it against fact-checkers' known hoaxes, on the phone.", auto:7500, scene:"hoax",
+    bts:["On-phone check","Signals: forwarded · \"compártelo\" · link<div class='ln'>→ match in known-hoax list</div><div class='ln'>→ verdict <code>red</code> · text deleted</div>"] },
+  { s:"why", t:"Why it is a hoax", d:"The reason comes first, then the colour. Carmen can listen to the explanation instead of reading it.", auto:6000 },
+  { s:"fhome", t:"Carmen stays in control", d:"She can see what was checked (date and verdict only) and pause Fiable at any time.", auto:5000, scene:"history" },
+  { s:"family", who:"Phone of <b>Javier, 41</b> · her son", t:"A safety net, not surveillance", d:"Javier receives a weekly summary with counts only. He never sees his mother's messages or who sent them.", auto:6000 },
+];
+
+// build step list
+const list = $("#steps");
+STEPS.forEach((st,i) => {
+  const li = document.createElement("li");
+  li.innerHTML = `<span class="n">${i+1}</span><div><div class="t">${st.t}</div><div class="d">${st.d}</div></div>`;
+  li.onclick = () => { stopAuto(); go(i); };
+  list.appendChild(li);
+});
+
+let cur = -1, autoTimer = null, autoOn = false;
+const screens = {}; $$(".screen").forEach(el => screens[el.dataset.s] = el);
+
+function show(name){
+  $$(".screen").forEach(el => el.classList.toggle("on", el.dataset.s === name));
+  const light = screens[name].dataset.light === "1";
+  $("#sb").classList.toggle("light", light);
+  $("#navbar").classList.toggle("light", light && name !== "chat");
+}
+function setBts(b){
+  const el = $("#bts");
+  if (!b) { el.classList.remove("show"); return; }
+  el.innerHTML = `<h4>Behind the scenes · ${b[0]}</h4>${b[1]}`;
+  el.classList.add("show");
+}
+function toast(msg, ms=2200){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); setTimeout(()=>t.classList.remove("on"), ms); }
+
+function go(i){
+  if (i < 0 || i >= STEPS.length) return;
+  cur = i; run++;
+  const st = STEPS[i];
+  stopSpeech();
+  $("#hu").classList.remove("on");
+  show(st.s);
+  $("#who").innerHTML = st.who || STEPS.slice(0,i+1).reverse().find(x=>x.who).who;
+  setBts(null);
+  $$("#steps li").forEach((li,k) => { li.classList.toggle("on", k===i); li.classList.toggle("done", k<i); });
+  $("#prev").disabled = i===0;
+  $("#next").textContent = i===STEPS.length-1 ? "Finish ✓" : "Next ▶";
+  if (st.bts && !st.scene) setTimeout(()=>setBts(st.bts), 500);
+  if (st.scene) scenes[st.scene](run, st);
+  if (autoOn) schedule();
+  const li = $$("#steps li")[i]; li && li.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+
+// ---------- scenes ----------
+function resetThread(){
+  $$("#thread .bub.dyn").forEach(b=>b.remove());
+  $("#typing").classList.remove("on");
+  $("#chatsub").textContent = "Rosa, Pili, Mari Carmen, tú";
+}
+function addBubble(html, cls=""){
+  const b = document.createElement("div");
+  b.className = "bub dyn " + cls; b.innerHTML = html;
+  $("#thread").insertBefore(b, $("#typing"));
+}
+async function typing(id, who, ms){
+  $("#chatsub").textContent = who + " está escribiendo…";
+  $("#typing").classList.add("on"); await sleep(ms);
+  if (id!==run) return false;
+  $("#typing").classList.remove("on"); $("#chatsub").textContent = "Rosa, Pili, Mari Carmen, tú";
+  return true;
+}
+const scenes = {
+  async personal(id, st){
+    resetThread();
+    await sleep(700); if(id!==run) return;
+    if(!await typing(id,"Mari Carmen",1300)) return;
+    addBubble(`<div class="nm" style="color:#3F6A4A">Mari Carmen</div>¿A qué hora quedamos al final? Yo llevo el café ☕<span class="tm">11:05</span>`);
+    beep(520,.05);
+    await sleep(600); if(id!==run) return;
+    setBts(st.bts);
+  },
+  async hoax(id, st){
+    resetThread();
+    addBubble(`<div class="nm" style="color:#3F6A4A">Mari Carmen</div>¿A qué hora quedamos al final? Yo llevo el café ☕<span class="tm">11:05</span>`);
+    await sleep(600); if(id!==run) return;
+    if(!await typing(id,"Rosa",1500)) return;
+    addBubble(`<div class="nm" style="color:#C9A227">Rosa</div><div class="fw">↪ Reenviado muchas veces</div>⚠️ ¡¡Compártelo antes de que lo borren!! El limón caliente cura enfermedades graves. Los médicos no quieren que lo sepas 👇
+      <div class="pv"><div>🍋</div><p>salud-natural-hoy.info · El remedio que la medicina oculta</p></div><span class="tm">11:06</span>`, "link");
+    beep(520,.05);
+    await sleep(900); if(id!==run) return;
+    setBts(st.bts);
+    await sleep(1600); if(id!==run) return;
+    $("#dev").classList.remove("buzz"); void $("#dev").offsetWidth; $("#dev").classList.add("buzz");
+    $("#hu").classList.add("on"); beep(880,.08); setTimeout(()=>beep(1175,.08),140);
+  },
+  async history(id){
+    const h = $("#hist");
+    h.querySelectorAll(".hist.new").forEach(n=>n.remove());
+    resetPause();
+    await sleep(500); if(id!==run) return;
+    const n = document.createElement("div");
+    n.className = "hist new";
+    n.innerHTML = `<span class="dot r"></span><div>Bulo sobre salud<small>Hoy, 11:06 · Rojo</small></div>`;
+    h.insertBefore(n, h.firstChild);
+  }
+};
+
+// ---------- interactions ----------
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-act]"); if (!a) return;
+  const act = a.dataset.act;
+  if (act === "next") { stopAuto(); next(); }
+  if (act === "call") toast("Llamando a Carmen…");
+});
+$$(".screen[data-s=skip] .sw").forEach(sw => sw.addEventListener("click", () => sw.classList.toggle("on")));
+const pauseSw = $("#pauseSw");
+function resetPause(){ pauseSw.classList.add("on"); updPause(); }
+function updPause(){
+  const on = pauseSw.classList.contains("on");
+  $("#statusBox").classList.toggle("paused", !on);
+  $("#stTitle").innerHTML = `<span class="dot ${on?'g':''}" style="margin-right:8px;vertical-align:0;${on?'':'background:#9A968C'}"></span>${on?'Fiable está activo':'Fiable está en pausa'}`;
+  $("#stSub").textContent = on ? "Revisa solo mensajes tipo noticia" : "No revisará mensajes hasta que lo reactive";
+}
+pauseSw.addEventListener("click", () => { pauseSw.classList.toggle("on"); updPause(); toast(pauseSw.classList.contains("on") ? "Fiable reactivado" : "Fiable en pausa"); });
+
+// speech (Spanish TTS when available)
+const TEXTS = {
+  consent: "Hola, Carmen. Fiable le avisa cuando un mensaje de WhatsApp es un bulo conocido. No leemos sus conversaciones personales. No guardamos ningún mensaje. Su familia solo ve cuántos avisos hubo. Puede pausar Fiable cuando quiera.",
+  why: "Este mensaje dice que el limón caliente cura enfermedades graves. No es verdad: los verificadores españoles lo han desmentido varias veces desde 2020. Es un bulo conocido. Mejor no reenviarlo."
+};
+let speakingBtn = null;
+function stopSpeech(){ try{ speechSynthesis.cancel(); }catch(e){} if(speakingBtn){ speakingBtn.classList.remove("speaking"); speakingBtn=null; } }
+$$("[data-say]").forEach(btn => btn.addEventListener("click", () => {
+  if (speakingBtn === btn) { stopSpeech(); return; }
+  stopSpeech();
+  if (!("speechSynthesis" in window)) { toast("Lectura en voz alta no disponible en este navegador"); return; }
+  const u = new SpeechSynthesisUtterance(TEXTS[btn.dataset.say]);
+  u.lang = "es-ES"; u.rate = .92;
+  const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith("es"));
+  if (v) u.voice = v;
+  u.onend = () => { btn.classList.remove("speaking"); if(speakingBtn===btn) speakingBtn=null; };
+  btn.classList.add("speaking"); speakingBtn = btn;
+  speechSynthesis.speak(u);
+}));
+
+// tiny notification sound
+let actx;
+function beep(f, d){
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = "sine"; o.frequency.value = f; g.gain.value = .0001;
+    o.connect(g); g.connect(actx.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(.08, actx.currentTime+.01);
+    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime+d+.12);
+    o.stop(actx.currentTime+d+.15);
+  }catch(e){}
+}
+
+// ---------- controls ----------
+function next(){ if (cur < STEPS.length-1) go(cur+1); else stopAuto(); }
+function prev(){ stopAuto(); if (cur > 0) go(cur-1); }
+function schedule(){ clearTimeout(autoTimer); autoTimer = setTimeout(() => { if (cur < STEPS.length-1) go(cur+1); else stopAuto(); }, STEPS[cur].auto || 4000); }
+function stopAuto(){ autoOn=false; clearTimeout(autoTimer); $("#auto").textContent="▶ Autoplay"; }
+$("#next").onclick = () => { stopAuto(); next(); };
+$("#prev").onclick = prev;
+$("#restart").onclick = () => { stopAuto(); resetPause(); go(0); };
+$("#auto").onclick = () => {
+  if (autoOn) { stopAuto(); return; }
+  autoOn = true; $("#auto").textContent = "❚❚ Pause";
+  if (cur >= STEPS.length-1) go(0); else schedule();
+};
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); stopAuto(); next(); }
+  if (e.key === "ArrowLeft") prev();
+});
+
+// clock in status bar follows the story
+const CLOCKS = ["11:01","11:02","11:03","11:03","11:04","11:05","11:06","11:07","11:08","9:00"];
+const _go = go;
+go = function(i){ _go(i); $("#clock").textContent = CLOCKS[i] || "11:00"; };
+
+// fit phone to viewport
+function fit(){
+  const st = $("#stage"), sc = $("#scaler");
+  const wide = window.innerWidth > 900;
+  const availH = (wide ? st.clientHeight : window.innerHeight) - 90;
+  const availW = st.clientWidth - (wide && st.clientWidth > 1000 ? 640 : 40);
+  const showB = wide && st.clientWidth > 900;
+  let s = Math.min(1.15, availH/760, Math.max(.5, (showB ? st.clientWidth - 40 : availW)/360));
+  if (showB) s = Math.min(s, (st.clientWidth/2 - 16)/452);
+  if (!wide) s = Math.min((window.innerWidth - 24)/384, (window.innerHeight - 70)/790);
+  sc.style.transform = `scale(${s})`;
+  $("#bts").style.display = showB ? "" : "none";
+}
+window.addEventListener("resize", fit); fit();
+go(0);
+})();
+</script>
+</body>
+</html>
